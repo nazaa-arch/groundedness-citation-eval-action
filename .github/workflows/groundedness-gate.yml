@@ -1,0 +1,52 @@
+name: Groundedness & Citation Gate
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  unit-tests:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Run unit test suite
+        run: python -m unittest discover -s tests -v
+
+  groundedness-eval-gate:
+    runs-on: ubuntu-latest
+    needs: unit-tests
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Run Groundedness & Citation Gate on examples
+        id: gate
+        uses: ./
+        with:
+          cases: examples/eval_cases.jsonl
+          corpus: examples/corpus.json
+          min-groundedness: "0.65"
+          min-citation-precision: "0.80"
+          min-claim-coverage: "0.80"
+          max-orphan-citations: "0"
+          max-contradictions: "0"
+          output-json: reports/groundedness-report.json
+          output-markdown: reports/groundedness-report.md
+          output-sarif: reports/groundedness-report.sarif.json
+          github-step-summary: "true"
+
+      - name: Upload evaluation artifacts
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: groundedness-eval-reports
+          path: reports/

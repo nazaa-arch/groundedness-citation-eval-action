@@ -1,0 +1,34 @@
+[build-system]
+requires = ["setuptools>=61.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "groundedness-citation-eval-action"
+version = "0.1.0"
+description = "Evaluation-as-CI/CD CLI and GitHub Action for verifying groundedness and citation traceability in RAG and agent outputs."
+readme = "README.md"
+license = { text = "MIT" }
+authors = [
+  { name = "Muhammad Naza Firmansyah" }
+]
+requires-python = ">=3.10"
+dependencies = []
+keywords = ["rag", "evaluation", "groundedness", "citations", "ci-cd", "github-action", "llm"]
+classifiers = [
+  "Development Status :: 4 - Beta",
+  "Intended Audience :: Developers",
+  "License :: OSI Approved :: MIT License",
+  "Programming Language :: Python :: 3",
+  "Programming Language :: Python :: 3.10",
+  "Programming Language :: Python :: 3.11",
+  "Programming Language :: Python :: 3.12",
+  "Programming Language :: Python :: 3.13",
+  "Topic :: Software Development :: Quality Assurance",
+  "Topic :: Software Development :: Testing",
+]
+
+[project.scripts]
+groundedness-eval = "groundedness_eval.cli:main"
+
+[tool.setuptools.packages.find]
+include = ["groundedness_eval*"]

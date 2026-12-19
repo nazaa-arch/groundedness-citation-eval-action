@@ -1,0 +1,28 @@
+{
+  "documents": [
+    {
+      "doc_id": "1",
+      "title": "Enterprise SLA Policy",
+      "url": "https://docs.example.com/sla",
+      "content": "Enterprise tier customers receive a 99.95% monthly uptime SLA guarantee. Support tickets for Severity 1 incidents receive an initial response within 15 minutes."
+    },
+    {
+      "doc_id": "2",
+      "title": "Data Retention & Security",
+      "url": "https://docs.example.com/security",
+      "content": "Audit logs are retained for 365 days by default and encrypted at rest using AES-256. Customer backups are stored in regional storage and are never shared across tenants."
+    },
+    {
+      "doc_id": "doc:pricing-v2",
+      "title": "Pricing Tiers v2",
+      "url": "https://docs.example.com/pricing",
+      "content": "The Starter plan costs $19 per month and includes up to 5 team seats. The Pro plan costs $49 per month and includes SSO authentication and 50 GB of vector storage."
+    },
+    {
+      "doc_id": "doc:rate-limits",
+      "title": "API Rate Limits",
+      "url": "https://docs.example.com/rate-limits",
+      "content": "Standard API keys are limited to 120 requests per minute per workspace. Burst traffic above 120 requests per minute returns HTTP 429 Too Many Requests."
+    }
+  ]
+}

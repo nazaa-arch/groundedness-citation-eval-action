@@ -1,0 +1,140 @@
+name: "Groundedness & Citation Eval Gate"
+description: "Evaluate RAG and AI agent outputs for groundedness, citation traceability, orphan citations, and source contradictions in CI/CD."
+author: "Muhammad Naza Firmansyah"
+
+branding:
+  icon: "check-circle"
+  color: "green"
+
+inputs:
+  cases:
+    description: "Path to JSONL or JSON evaluation cases file."
+    required: true
+  corpus:
+    description: "Optional path to shared JSON or JSONL source corpus file."
+    required: false
+    default: ""
+  min-groundedness:
+    description: "Minimum required mean groundedness score (0.0 to 1.0)."
+    required: false
+    default: "0.70"
+  min-citation-precision:
+    description: "Minimum required citation precision (0.0 to 1.0)."
+    required: false
+    default: "0.80"
+  min-claim-coverage:
+    description: "Minimum required claim citation coverage (0.0 to 1.0)."
+    required: false
+    default: "0.75"
+  max-orphan-citations:
+    description: "Maximum allowed orphan/dangling inline citations."
+    required: false
+    default: "0"
+  max-contradictions:
+    description: "Maximum allowed claim-vs-source contradictions."
+    required: false
+    default: "0"
+  claim-threshold:
+    description: "Per-claim groundedness threshold (0.0 to 1.0)."
+    required: false
+    default: "0.45"
+  output-json:
+    description: "Optional path to write JSON evaluation report."
+    required: false
+    default: "groundedness-report.json"
+  output-markdown:
+    description: "Optional path to write Markdown PR/step summary."
+    required: false
+    default: "groundedness-report.md"
+  output-sarif:
+    description: "Optional path to write SARIF 2.1.0 report."
+    required: false
+    default: ""
+  github-step-summary:
+    description: "Append Markdown report to GITHUB_STEP_SUMMARY."
+    required: false
+    default: "true"
+  fail-on-gate:
+    description: "Fail the workflow step when gate thresholds are breached."
+    required: false
+    default: "true"
+  python-version:
+    description: "Python version to use for running the evaluator."
+    required: false
+    default: "3.12"
+
+outputs:
+  gate-passed:
+    description: "Whether the evaluation gate passed ('true' or 'false')."
+    value: ${{ steps.eval.outputs.gate_passed }}
+  mean-groundedness:
+    description: "Mean groundedness score across all claims."
+    value: ${{ steps.eval.outputs.mean_groundedness }}
+  citation-precision:
+    description: "Fraction of inline citations verified against supporting sources."
+    value: ${{ steps.eval.outputs.citation_precision }}
+  claim-citation-coverage:
+    description: "Fraction of claims with valid inline citations."
+    value: ${{ steps.eval.outputs.claim_citation_coverage }}
+  orphan-citations:
+    description: "Total count of orphan inline citations."
+    value: ${{ steps.eval.outputs.orphan_citations }}
+  contradictions:
+    description: "Total count of detected source contradictions."
+    value: ${{ steps.eval.outputs.contradictions }}
+
+runs:
+  using: "composite"
+  steps:
+    - name: Set up Python
+      uses: actions/setup-python@v5
+      with:
+        python-version: ${{ inputs.python-version }}
+
+    - name: Run Groundedness & Citation Evaluation
+      id: eval
+      shell: bash
+      env:
+        PYTHONPATH: ${{ github.action_path }}
+        INPUT_CASES: ${{ inputs.cases }}
+        INPUT_CORPUS: ${{ inputs.corpus }}
+        INPUT_MIN_GROUNDEDNESS: ${{ inputs.min-groundedness }}
+        INPUT_MIN_CITATION_PRECISION: ${{ inputs.min-citation-precision }}
+        INPUT_MIN_CLAIM_COVERAGE: ${{ inputs.min-claim-coverage }}
+        INPUT_MAX_ORPHAN_CITATIONS: ${{ inputs.max-orphan-citations }}
+        INPUT_MAX_CONTRADICTIONS: ${{ inputs.max-contradictions }}
+        INPUT_CLAIM_THRESHOLD: ${{ inputs.claim-threshold }}
+        INPUT_OUTPUT_JSON: ${{ inputs.output-json }}
+        INPUT_OUTPUT_MARKDOWN: ${{ inputs.output-markdown }}
+        INPUT_OUTPUT_SARIF: ${{ inputs.output-sarif }}
+        INPUT_STEP_SUMMARY: ${{ inputs.github-step-summary }}
+        INPUT_FAIL_ON_GATE: ${{ inputs.fail-on-gate }}
+      run: |
+        args=(
+          --cases "$INPUT_CASES"
+          --min-groundedness "$INPUT_MIN_GROUNDEDNESS"
+          --min-citation-precision "$INPUT_MIN_CITATION_PRECISION"
+          --min-claim-coverage "$INPUT_MIN_CLAIM_COVERAGE"
+          --max-orphan-citations "$INPUT_MAX_ORPHAN_CITATIONS"
+          --max-contradictions "$INPUT_MAX_CONTRADICTIONS"
+          --claim-threshold "$INPUT_CLAIM_THRESHOLD"
+        )
+        if [ -n "$INPUT_CORPUS" ]; then
+          args+=(--corpus "$INPUT_CORPUS")
+        fi
+        if [ -n "$INPUT_OUTPUT_JSON" ]; then
+          args+=(--output-json "$INPUT_OUTPUT_JSON")
+        fi
+        if [ -n "$INPUT_OUTPUT_MARKDOWN" ]; then
+          args+=(--output-markdown "$INPUT_OUTPUT_MARKDOWN")
+        fi
+        if [ -n "$INPUT_OUTPUT_SARIF" ]; then
+          args+=(--output-sarif "$INPUT_OUTPUT_SARIF")
+        fi
+        if [ "$INPUT_STEP_SUMMARY" = "true" ]; then
+          args+=(--github-step-summary)
+        fi
+        if [ "$INPUT_FAIL_ON_GATE" != "true" ]; then
+          args+=(--no-fail-on-gate)
+        fi
+        python -m groundedness_eval "${args[@]}"

@@ -1,5 +1,7 @@
 # Groundedness & Citation Eval Action
 
+[![CI](https://github.com/nazaa-arch/groundedness-citation-eval-action/actions/workflows/ci.yml/badge.svg)](https://github.com/nazaa-arch/groundedness-citation-eval-action/actions/workflows/ci.yml) ![Update](https://img.shields.io/badge/label-update%20%7C%202026--12--19-2ea44f) ![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)
+
 **Evaluation-as-CI/CD** for Retrieval-Augmented Generation (RAG) and AI agent outputs. Automatically verify claim groundedness, inline citation traceability (`[1]`, `[doc:id]`), orphan citations, and source contradictions before merging prompts, retrieval changes, or model updates.
 
 - **Zero external runtime dependencies** — pure Python 3.10+ standard library (`re`, `json`, `argparse`, `pathlib`, `dataclasses`, `sys`).

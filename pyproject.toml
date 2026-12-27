@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "groundedness-citation-eval-action"
-version = "0.1.0"
+version = "1.0.0"
 description = "Evaluation-as-CI/CD CLI and GitHub Action for verifying groundedness and citation traceability in RAG and agent outputs."
 readme = "README.md"
 license = { text = "MIT" }

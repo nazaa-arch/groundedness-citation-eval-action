@@ -1,6 +1,6 @@
 """Groundedness & Citation CI/CD Evaluation package."""
 
-__version__ = "0.1.0"
+__version__ = "1.0.0"
 
 from groundedness_eval.models import (
     CaseResult,
